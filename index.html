@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUDEN AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#07090f;--panel:#0d111b;--line:rgba(255,255,255,.09);--muted:#858da1;--white:#f7f8fc;--accent:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+button,textarea{font:inherit}
+.app{height:100dvh;display:flex;background:radial-gradient(ellipse at 50% 42%,rgba(53,43,105,.17),transparent 43%),#07090f}
+.sidebar{width:248px;flex-shrink:0;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;background:rgba(9,11,18,.88);z-index:2}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 30px;font-size:20px;font-weight:900;letter-spacing:2px}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#c4b5fd,#6753d8);display:grid;place-items:center;color:#0b0b15;font-weight:900;box-shadow:0 0 24px #8b5cf655}
+.newchat{border:1px solid var(--line);background:#151927;color:white;border-radius:12px;padding:13px 14px;text-align:left;font-weight:800;cursor:pointer}
+.newchat:hover,.sideitem:hover{background:#1b2030}
+.side-label{margin:30px 9px 12px;color:#666f84;font-size:10px;font-weight:900;letter-spacing:1.8px}
+.sideitem{padding:11px 10px;color:#aeb5c5;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.profile{display:flex;align-items:center;gap:10px;padding:10px;color:#dce0ea;font-size:13px;font-weight:800}
+.avatar{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#c084fc)}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-bottom:1px solid var(--line)}
+.model{font-size:13px;font-weight:800;color:#e7e9f2}.model span{color:#8f97ab;font-weight:600;margin-left:7px}
+.topright{display:flex;gap:9px;align-items:center}
+.pill{background:#111522;border:1px solid var(--line);color:#c5cada;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800}
+.temp{border:1px solid var(--line);background:transparent;color:#aab1c1;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer}
+.content{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 24px 10px;position:relative}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .65s cubic-bezier(.2,.8,.2,1);transform:translateY(-18px)}
+.orb-wrap{width:230px;height:230px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 34px rgba(129,104,255,.2))}
+#orb{width:100%;height:100%;overflow:visible}
+.orb-glow{position:absolute;width:125px;height:125px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.23),rgba(59,130,246,.08) 48%,transparent 72%);filter:blur(12px)}
+.hero h1{font-size:clamp(28px,4vw,43px);font-weight:900;letter-spacing:-1.8px;margin:13px 0 6px;text-align:center}
+.hero p{font-size:12px;font-weight:700;color:#81899c;margin:0;letter-spacing:.2px}
+.content.started{justify-content:flex-start;align-items:stretch;padding-top:25px}
+.content.started .hero{display:none}
+.chat{display:none;width:min(820px,100%);margin:0 auto;flex:1;overflow:auto;padding:12px 8px 24px}
+.content.started .chat{display:block}
+.msg{margin:0 0 24px;display:flex;flex-direction:column;gap:8px}
+.msg .who{font-size:10px;letter-spacing:1.5px;color:#8e96aa;font-weight:900}
+.msg .bubble{font-size:15px;line-height:1.65;font-weight:700;color:#f3f4fa;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user .bubble{background:#141a29;border:1px solid var(--line);padding:13px 16px;border-radius:15px;align-self:flex-end;max-width:82%}
+.msg.ai .bubble{max-width:90%}
+.composer-area{width:min(820px,100%);padding:0 20px 26px;margin:0 auto}
+.composer{border:1px solid rgba(185,174,255,.2);background:rgba(16,20,32,.94);border-radius:19px;padding:13px 14px 11px;box-shadow:0 14px 60px rgba(0,0,0,.3),0 0 35px rgba(117,91,255,.06)}
+textarea{width:100%;resize:none;min-height:34px;max-height:150px;background:transparent;border:0;outline:0;color:white;font-size:14px;font-weight:700;padding:5px 7px}
+textarea::placeholder{color:#6f788d;font-weight:700}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
+.tools{display:flex;gap:7px;align-items:center}
+.tool{height:32px;min-width:32px;border:1px solid var(--line);background:#171d2c;color:#bfc5d4;border-radius:9px;display:grid;place-items:center;font-size:14px;cursor:pointer;font-weight:800}
+.tool.label{padding:0 10px;font-size:10px}
+.send{width:36px;height:36px;border:0;border-radius:11px;background:linear-gradient(135deg,#c4b5fd,#8b5cf6);color:#100d20;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 0 22px #8b5cf644}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.hint{text-align:center;color:#535c70;font-size:10px;font-weight:700;margin-top:10px}
+.menu{display:none;position:absolute;bottom:75px;left:18px;background:#151a28;border:1px solid var(--line);border-radius:13px;padding:7px;width:175px;box-shadow:0 15px 45px #0009;z-index:5}
+.menu.show{display:block}.menu div{padding:10px;border-radius:8px;color:#d6d9e3;font-size:12px;font-weight:800;cursor:pointer}.menu div:hover{background:#242b3d}
+.tool.listening{border-color:#a78bfa;color:#d8ccff;box-shadow:0 0 14px #8b5cf655}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:60px;padding:0 16px}.content{padding-left:14px;padding-right:14px}.orb-wrap{width:195px;height:195px}.composer-area{padding:0 12px 16px}.pill{padding:7px 9px}.model{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">A</div>AUDEN</div>
+  <button class="newchat" id="newChat">＋ &nbsp; New chat</button>
+  <div class="side-label">WORKSPACE</div>
+  <div class="sideitem">⌕ &nbsp; Search chats</div>
+  <div class="sideitem">◷ &nbsp; Recent</div>
+  <div class="sideitem">✧ &nbsp; Explore</div>
+  <div class="sidebottom"><div class="sideitem">⚙ &nbsp; Settings</div><div class="profile"><div class="avatar"></div>Guest account</div></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="model">AUDEN <span>· Multi-model brain</span></div>
+    <div class="topright"><div class="pill">EN / HI</div><button class="temp" id="temp">◌ &nbsp; Temporary</button></div>
+  </header>
+  <section class="content" id="content">
+    <div class="hero" id="hero">
+      <div class="orb-wrap"><div class="orb-glow"></div><canvas id="orb" width="600" height="600"></canvas></div>
+      <h1>What’s on your mind?</h1>
+      <p>Ask anything. Build something extraordinary.</p>
+    </div>
+    <div class="chat" id="chat"></div>
+  </section>
+  <div class="composer-area">
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="Message AUDEN..." autofocus></textarea>
+      <div class="composer-bottom">
+        <div class="tools">
+          <button class="tool" id="plus" title="Add">＋</button>
+          <button class="tool label" id="think">✧ &nbsp; Deep think</button>
+          <button class="tool" id="voice" title="Voice input" aria-label="Start voice input">⌁</button>
+        </div>
+        <button class="send" id="send" disabled>↑</button>
+      </div>
+    </div>
+    <div class="hint">AUDEN can make mistakes. Check important information.</div>
+  </div>
+  <div class="menu" id="menu"><div>▧ &nbsp; Camera</div><div>▣ &nbsp; Photos</div><div>↥ &nbsp; Upload files</div><div>⌕ &nbsp; Deep research</div></div>
+</main>
+</div>
+<script>
+const canvas=document.getElementById('orb'),ctx=canvas.getContext('2d');
+let t=0,anim=true,points=[];
+const N=950;
+for(let i=0;i<N;i++){const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y),a=Math.PI*(3-Math.sqrt(5))*i;points.push({x:Math.cos(a)*r,y,z:Math.sin(a)*r,phase:Math.random()*6.28})}
+function draw(){
+ ctx.clearRect(0,0,600,600);if(!anim)return;
+ t+=.008;
+ const rot=t*.48, tilt=-.25, cx=300,cy=300,R=205;
+ // soft central sphere shading
+ const g=ctx.createRadialGradient(260,235,8,300,300,215);g.addColorStop(0,'rgba(162,145,255,.13)');g.addColorStop(.5,'rgba(85,75,180,.045)');g.addColorStop(1,'rgba(7,9,18,0)');
+ ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+ let projected=[];
+ for(const p of points){
+  const x=p.x*Math.cos(rot)-p.z*Math.sin(rot), z=p.x*Math.sin(rot)+p.z*Math.cos(rot);
+  const yy=p.y*Math.cos(tilt)-z*Math.sin(tilt), zz=p.y*Math.sin(tilt)+z*Math.cos(tilt);
+  const perspective=1/(1.45-zz*.34), px=cx+x*R*perspective, py=cy+yy*R*perspective;
+  projected.push({px,py,zz,alpha:.15+(.85*((zz+1)/2)),size:.8+((zz+1)/2)*1.8,phase:p.phase});
+ }
+ projected.sort((a,b)=>a.zz-b.zz);
+ for(const p of projected){
+  const pulse=.55+.45*Math.sin(t*2.4+p.phase);
+  ctx.beginPath();ctx.arc(p.px,p.py,p.size*pulse,0,Math.PI*2);
+  ctx.fillStyle=`rgba(${p.zz>.25?'190,177,255':'111,133,255'},${p.alpha*(.35+.65*pulse)})`;ctx.fill();
+ }
+ // fine orbit rings
+ for(let k=0;k<3;k++){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(t*(k%2?-.23:.18)+k*1.05);ctx.scale(1,.34+k*.12);
+  ctx.beginPath();ctx.ellipse(0,0,R+7+k*9, R+7+k*9,0,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(159,143,255,${.11-k*.025})`;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+ }
+ requestAnimationFrame(draw)
+}
+draw();
+const prompt=document.getElementById('prompt'),send=document.getElementById('send'),content=document.getElementById('content'),chat=document.getElementById('chat');
+prompt.addEventListener('input',()=>{send.disabled=!prompt.value.trim();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
+
+const conversation = [];
+let requestBusy = false;
+
+function addMessage(role, value) {
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+  const who = document.createElement('div');
+  who.className = 'who';
+  who.textContent = role === 'user' ? 'YOU' : 'AUDEN';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = value;
+  msg.append(who, bubble);
+  chat.append(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return { msg, bubble };
+}
+
+async function submit(){
+  const value = prompt.value.trim();
+  if (!value || requestBusy) return;
+
+  content.classList.add('started');
+  anim = false;
+  ctx.clearRect(0,0,600,600);
+
+  addMessage('user', value);
+  conversation.push({ role: 'user', content: value });
+
+  prompt.value = '';
+  prompt.style.height = '34px';
+  send.disabled = true;
+  requestBusy = true;
+  send.textContent = '…';
+
+  const pending = addMessage('assistant', 'Thinking…');
+
+  try {
+    const response = await fetch(AUDEN_API_BASE + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: AUDEN_MODEL,
+        messages: conversation
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `AI request failed (${response.status})`);
+    const answer = data.reply || data.choices?.[0]?.message?.content;
+    if (!answer) throw new Error('AI returned an empty response.');
+
+    pending.bubble.textContent = answer;
+    conversation.push({ role: 'assistant', content: answer });
+
+    const speak = document.createElement('button');
+    speak.className = 'tool label';
+    speak.type = 'button';
+    speak.textContent = '▶ Listen';
+    speak.style.marginTop = '10px';
+    speak.addEventListener('click', async () => {
+      speak.disabled = true;
+      speak.textContent = 'Loading voice…';
+      try {
+        const audio = await speakWithElevenLabs(answer);
+        speak.textContent = 'Ⅱ Playing';
+        audio.onended = () => { speak.disabled = false; speak.textContent = '▶ Listen'; };
+      } catch (err) {
+        speak.disabled = false;
+        speak.textContent = '▶ Listen';
+        alert(err.message || 'Voice playback failed. Check the ElevenLabs backend setup.');
+      }
+    });
+    pending.msg.append(speak);
+    chat.scrollTop = chat.scrollHeight;
+  } catch (error) {
+    pending.bubble.textContent = 'Connection error: ' + error.message +
+      '\n\nBackend URL ya API secrets check karo. API key HTML mein mat daalna.';
+  } finally {
+    requestBusy = false;
+    send.textContent = '↑';
+    send.disabled = !prompt.value.trim();
+    prompt.focus();
+  }
+}
+
+send.addEventListener('click',submit);prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+document.getElementById('newChat').onclick=()=>{chat.innerHTML='';conversation.length=0;content.classList.remove('started');anim=true;draw();prompt.value='';send.disabled=true;prompt.focus()};
+document.getElementById('plus').onclick=()=>document.getElementById('menu').classList.toggle('show');
+document.getElementById('temp').onclick=e=>{e.currentTarget.classList.toggle('active');e.currentTarget.style.color=e.currentTarget.classList.contains('active')?'#c4b5fd':'#aab1c1'};
+document.getElementById('think').onclick=e=>{e.currentTarget.classList.toggle('active');e.currentTarget.style.borderColor=e.currentTarget.classList.contains('active')?'#9b87ff':'rgba(255,255,255,.09)'};
+
+// ElevenLabs voice configuration. Keep the API key on your server, never in this HTML.
+const ELEVENLABS_VOICE_ID = "c6SfcYrb2t09NHXiT80T";
+// Vercel serves the backend from /api. Never put provider API keys in this file.
+const AUDEN_API_BASE = ""; // Vercel same-origin API routes
+const AUDEN_MODEL = "openrouter/free";
+const ELEVENLABS_TTS_ENDPOINT = "/api/tts"; // Secure Vercel serverless endpoint.
+
+const voiceButton = document.getElementById('voice');
+let recognition = null;
+let isListening = false;
+
+function setVoiceListening(on) {
+  isListening = on;
+  voiceButton.classList.toggle('listening', on);
+  voiceButton.textContent = on ? '●' : '⌁';
+  voiceButton.title = on ? 'Stop voice input' : 'Voice input';
+}
+
+const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognitionAPI) {
+  recognition = new SpeechRecognitionAPI();
+  recognition.lang = 'hi-IN'; // Hindi speech; browser may also understand English phrases.
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  recognition.onresult = (event) => {
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    prompt.value = transcript;
+    prompt.dispatchEvent(new Event('input'));
+  };
+  recognition.onerror = (event) => {
+    setVoiceListening(false);
+    if (event.error !== 'no-speech' && event.error !== 'aborted') {
+      alert('Voice input error: ' + event.error + '. Check microphone permission and browser support.');
+    }
+  };
+  recognition.onend = () => setVoiceListening(false);
+}
+
+voiceButton.addEventListener('click', () => {
+  if (!recognition) {
+    alert('Voice input is not supported in this browser. Try the latest Chrome and allow microphone access.');
+    return;
+  }
+  if (isListening) {
+    recognition.stop();
+    setVoiceListening(false);
+    return;
+  }
+  try {
+    recognition.start();
+    setVoiceListening(true);
+  } catch (error) {
+    setVoiceListening(false);
+    alert('Could not start the microphone. Check browser permission and try again.');
+  }
+});
+
+// Call this after receiving a real AI reply to play it with the configured ElevenLabs voice.
+// Backend contract: POST /api/tts with { text, voiceId }; return audio bytes (audio/mpeg).
+async function speakWithElevenLabs(text) {
+  const response = await fetch(ELEVENLABS_TTS_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voiceId: ELEVENLABS_VOICE_ID })
+  });
+  if (!response.ok) throw new Error('ElevenLabs voice service is not configured on the backend.');
+  const audioBlob = await response.blob();
+  const audioUrl = URL.createObjectURL(audioBlob);
+  const audio = new Audio(audioUrl);
+  audio.onended = () => URL.revokeObjectURL(audioUrl);
+  await audio.play();
+  return audio;
+}
+
+</script>
+</body>
+</html>
